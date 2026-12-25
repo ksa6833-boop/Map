@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#47765d">
+
+<title>종권성아의 여행발자국</title>
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f8f6ef;
+  color: #333;
+}
+
+header {
+  background: #47765d;
+  color: white;
+  padding: 20px 10px;
+  text-align: center;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+header p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  opacity: 0.92;
+}
+
+.summary {
+  display: flex;
+  justify-content: space-around;
+  background: white;
+  padding: 16px 4px;
+  text-align: center;
+  border-bottom: 1px solid #e6e3da;
+}
+
+.summary strong {
+  display: block;
+  font-size: 23px;
+  color: #47765d;
+}
+
+.summary div {
+  font-size: 13px;
+  color: #666;
+}
+
+button {
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #47765d;
+  color: white;
+  margin: 3px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+button:active {
+  opacity: 0.85;
+}
+
+.toolbar {
+  padding: 10px 8px;
+  text-align: center;
+}
+
+#mapArea {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  background: #143d6b;
+}
+
+#mapImage {
+  width: 100%;
+  display: block;
+}
+
+#mapFallback {
+  padding: 48px 18px;
+  color: #fff;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92);
+  color: #2c4a3a;
+  border: 1.5px solid #47765d;
+  border-radius: 12px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+  margin: 0;
+}
+
+.pin.visited {
+  background: #2f9e5b;
+  color: white;
+  border-color: #ffffff;
+}
+
+#placementGuide {
+  background: #fff4d6;
+  color: #333;
+  padding: 12px;
+  text-align: center;
+  font-weight: bold;
+  border-top: 1px solid #f0dca3;
+  border-bottom: 1px solid #f0dca3;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 100;
+  overflow: auto;
+}
+
+.panel {
+  background: white;
+  width: 92%;
+  max-width: 500px;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.panel h2 {
+  font-size: 24px;
+  margin: 12px 0 8px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
+}
+
+.trip {
+  background: #f3f5f0;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: 1px solid #e1e6db;
+}
+
+.trip p {
+  margin: 6px 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.photo {
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+  margin: 4px 4px 0 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.cityRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 1px solid #eee;
+  gap: 6px;
+}
+
+.cityRow span {
+  flex: 1;
+  font-size: 15px;
+}
+
+.cityRow button {
+  font-size: 13px;
+  padding: 8px 12px;
+  margin: 0;
+}
+
+.dateBox {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 6px 0 12px;
+}
+
+.dateBox input {
+  flex: 1;
+  margin: 0;
+  background: white;
+  cursor: pointer;
+}
+
+.dateBox button {
+  margin: 0;
+  padding: 11px 15px;
+  font-size: 17px;
+}
+
+.calendar-panel {
+  max-width: 380px;
+  margin: 15% auto;
+}
+
+.calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.calendar-head strong {
+  font-size: 20px;
+}
+
+.calendar-head button {
+  font-size: 18px;
+  padding: 6px 14px;
+}
+
+.weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 4px;
+}
+
+.weekdays div {
+  padding: 8px 0;
+  font-weight: bold;
+  font-size: 13px;
+  color: #47765d;
+}
+
+.calendar-days button {
+  background: white;
+  color: #333;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 10px 0;
+  margin: 0;
+  font-size: 15px;
+}
+
+.calendar-days button.selected {
+  background: #47765d;
+  color: white;
+}
+
+.calendar-days button.today {
+  border: 2px solid #47765d;
+  font-weight: bold;
+}
+
+.calendar-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🇰🇷 종권성아의 여행발자국</h2>
+  <p>전국을 여행하며 우리만의 추억을 기록하세요!</p>
+</header>
+
+<div class="summary">
+  <div>
+    <strong id="total">159</strong>
+    전체 여행지
+  </div>
+  <div>
+    <strong id="done">0</strong>
+    방문 완료
+  </div>
+  <div>
+    <strong id="rate">0%</strong>
+    완주율
+  </div>
+  <div>
+    <strong id="trips">0</strong>
+    여행 횟수
+  </div>
+</div>
+
+<div class="toolbar">
+  <button onclick="openPicker()">도시 선택</button>
+  <button onclick="startPlacement()">지도에 도시 위치 등록</button>
+  <button onclick="backup()">여행 기록 백업</button>
+  <button onclick="document.getElementById('restore').click()">기록 복원</button>
+  <input type="file" id="restore" accept=".json" hidden>
+</div>
+
+<div id="mapArea">
+  <img id="mapImage" src="./map.png" alt="대한민국 여행지도">
+  <div id="mapFallback" hidden>
+    <strong>지도 이미지(map.png)를 불러오지 못했습니다.</strong><br>
+    index.html과 같은 폴더에 map.png가 있는지 확인하거나, 아래 버튼으로 직접 선택해 주세요.<br>
+    <button type="button" onclick="document.getElementById('pickMapFile').click()" style="margin-top:12px;">
+      지도 이미지 선택
+    </button>
+    <input type="file" id="pickMapFile" accept="image/*" hidden>
+  </div>
+</div>
+
+<div id="placementGuide" hidden>
+  📍 지도에서 해당 도시의 위치를 터치하세요.
+  <button onclick="cancelPlacement()">등록 취소</button>
+</div>
+
+<div class="toolbar">
+  <p style="margin:6px 0; font-size:14px;">🟢 방문 완료 ⚪ 미방문</p>
+  <p style="margin:4px 0; font-size:13px; color:#666;">지도 위 도시 이름을 누르면 여행 기록을 볼 수 있습니다.</p>
+</div>
+
+<div class="modal" id="picker">
+  <div class="panel">
+    <button onclick="closePicker()">닫기</button>
+    <h2>여행할 도시 선택</h2>
+    <input id="search" placeholder="도시 이름 검색" oninput="renderPicker()">
+    <div id="cityList"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="panel">
+    <button onclick="closeCity()">닫기</button>
+    <h2 id="cityTitle"></h2>
+
+    <label style="display:inline-flex; align-items:center; gap:6px; margin-bottom:8px;">
+      <input type="checkbox" id="visited" style="width:auto; margin:0;">
+      방문 완료
+    </label>
+
+    <p id="visitCount" style="margin:4px 0 12px; color:#555;"></p>
+    <hr style="border:0; border-top:1px solid #eee;">
+
+    <div id="tripList"></div>
+
+    <button onclick="newTrip()">+ 새로운 여행 기록 추가</button>
+
+    <form id="tripForm" hidden style="margin-top:14px;">
+      <h3>여행 기록</h3>
+
+      <label>방문 날짜</label>
+      <div class="dateBox">
+        <input type="text" id="date" placeholder="날짜를 선택하세요" readonly onclick="openDatePicker()">
+        <button type="button" onclick="openDatePicker()">📅</button>
+      </div>
+
+      <label>함께한 사람</label>
+      <input id="companion" placeholder="예: 종권, 성아">
+
+      <label>관광 명소</label>
+      <textarea id="spot" placeholder="다녀온 명소를 적어보세요"></textarea>
+
+      <label>맛집 및 먹은 음식</label>
+      <textarea id="food" placeholder="맛있게 먹은 음식을 적어보세요"></textarea>
+
+      <label>여행 사진 (최대 6장)</label>
+      <input type="file" id="photos" accept="image/*" multiple>
+
+      <label>여행 소감</label>
+      <textarea id="memo" placeholder="오늘의 여행을 한 줄로 남겨보세요"></textarea>
+
+      <button type="submit">저장</button>
+      <button type="button" onclick="cancelTrip()" style="background:#777;">취소</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="datePickerModal">
+  <div class="panel calendar-panel">
+    <div class="calendar-head">
+      <button type="button" onclick="changeCalendarMonth(-1)">◀</button>
+      <strong id="calendarMonth"></strong>
+      <button type="button" onclick="changeCalendarMonth(1)">▶</button>
+    </div>
+
+    <div class="weekdays">
+      <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+    </div>
+
+    <div class="calendar-days" id="calendarDays"></div>
+
+    <div class="calendar-actions">
+      <button type="button" onclick="selectToday()">오늘</button>
+      <button type="button" onclick="closeDatePicker()" style="background:#777;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const groups = {
+  "경기": {
+    시: "수원 성남 의정부 안양 부천 광명 평택 동두천 안산 고양 과천 구리 남양주 오산 시흥 군포 의왕 하남 용인 파주 이천 안성 김포 화성 광주 양주 포천 여주",
+    군: "가평 양평 연천"
+  },
+  "강원": {
+    시: "춘천 원주 강릉 동해 태백 속초 삼척",
+    군: "홍천 횡성 영월 평창 정선 철원 화천 양구 인제 고성 양양"
+  },
+  "충북": {
+    시: "청주 충주 제천",
+    군: "보은 옥천 영동 증평 진천 괴산 음성 단양"
+  },
+  "충남": {
+    시: "천안 공주 보령 아산 서산 논산 계룡 당진",
+    군: "금산 부여 서천 청양 홍성 예산 태안"
+  },
+  "전북": {
+    시: "전주 군산 익산 정읍 남원 김제",
+    군: "완주 진안 무주 장수 임실 순창 고창 부안"
+  },
+  "전남": {
+    시: "목포 여수 순천 나주 광양",
+    군: "담양 곡성 구례 고흥 보성 화순 장흥 강진 해남 영암 무안 함평 영광 장성 완도 진도 신안"
+  },
+  "경북": {
+    시: "포항 경주 김천 안동 구미 영주 영천 상주 문경 경산",
+    군: "의성 청송 영양 영덕 청도 고령 성주 칠곡 예천 봉화 울진 울릉"
+  },
+  "경남": {
+    시: "창원 진주 통영 사천 김해 밀양 거제 양산",
+    군: "의령 함안 창녕 고성 남해 하동 산청 함양 거창 합천"
+  },
+  "부산": { 시: "부산", 군: "" },
+  "대구": { 시: "", 군: "달성 군위" },
+  "인천": { 시: "인천", 군: "강화" },
+  "울산": { 시: "울산", 군: "" },
+  "세종": { 시: "세종특별자치시", 군: "" },
+  "제주": { 시: "제주시 서귀포시", 군: "" }
+};
+
+const cities = [];
+
+for (const [region, data] of Object.entries(groups)) {
+  for (const name of data.시.split(" ").filter(Boolean)) {
+    cities.push({ key: region + "|" + name, region, name: name + "시" });
+  }
+  for (const name of data.군.split(" ").filter(Boolean)) {
+    cities.push({ key: region + "|" + name, region, name: name + "군" });
+  }
+}
+
+cities.forEach(c => {
+  if (c.key === "세종|세종특별자치시") c.name = "세종특별자치시";
+  if (c.key === "제주|제주시") c.name = "제주시";
+  if (c.key === "제주|서귀포시") c.name = "서귀포시";
+  if (c.key === "부산|부산") c.name = "부산";
+  if (c.key === "울산|울산") c.name = "울산";
+  if (c.key === "인천|인천") c.name = "인천";
+  if (c.key === "인천|강화") c.name = "강화";
+});
+
+let state = { visited: [], trips: [], positions: {} };
+let current = null;
+let editing = null;
+let placement = null;
+
+// 지도 이미지 로드 실패 대비 (폴더 내 map.png 누락/경로 문제 시 임시 파일 선택 가능)
+const mapImageEl = document.getElementById("mapImage");
+const mapFallbackEl = document.getElementById("mapFallback");
+let tempMapUrl = null;
+
+mapImageEl.addEventListener("load", () => {
+  mapImageEl.style.display = "block";
+  mapFallbackEl.hidden = true;
+});
+
+mapImageEl.addEventListener("error", () => {
+  mapImageEl.style.display = "none";
+  mapFallbackEl.hidden = false;
+});
+
+document.getElementById("pickMapFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (tempMapUrl) URL.revokeObjectURL(tempMapUrl);
+  tempMapUrl = URL.createObjectURL(file);
+  mapImageEl.src = tempMapUrl;
+});
+
+function dbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("CityBreakIllustration", 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("data")) {
+        req.result.createObjectStore("data", { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function load() {
+  try {
+    const db = await dbOpen();
+    const result = await new Promise(resolve => {
+      const req = db.transaction("data", "readonly").objectStore("data").get("main");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+
+    if (result) {
+      state = {
+        visited: Array.isArray(result.visited) ? result.visited : [],
+        trips: Array.isArray(result.trips) ? result.trips : [],
+        positions: result.positions || {}
+      };
+
+      const oldKeys = ["부산|기장", "울산|울주", "인천|옹진"];
+      let cleaned = false;
+
+      const prevVisitedLen = state.visited.length;
+      state.visited = state.visited.filter(k => !oldKeys.includes(k));
+      if (state.visited.length !== prevVisitedLen) cleaned = true;
+
+      const prevTripsLen = state.trips.length;
+      state.trips = state.trips.filter(t => !oldKeys.includes(t.key));
+      if (state.trips.length !== prevTripsLen) cleaned = true;
+
+      oldKeys.forEach(k => {
+        if (Object.prototype.hasOwnProperty.call(state.positions, k)) {
+          delete state.positions[k];
+          cleaned = true;
+        }
+      });
+
+      if (cleaned) await save();
+    }
+
+    update();
+    renderPins();
+  } catch (e) {
+    alert("저장 데이터를 불러오지 못했습니다.");
+  }
+}
+
+async function save() {
+  const db = await dbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("data", "readwrite");
+    tx.objectStore("data").put({
+      id: "main",
+      visited: state.visited,
+      trips: state.trips,
+      positions: state.positions
+    });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function isDone(key) {
+  return state.visited.includes(key) || state.trips.some(t => t.key === key);
+}
+
+function update() {
+  const done = new Set([
+    ...state.visited,
+    ...state.trips.map(t => t.key)
+  ]);
+
+  document.getElementById("total").textContent = cities.length;
+  document.getElementById("done").textContent = done.size;
+  document.getElementById("rate").textContent = Math.round((done.size / cities.length) * 100) + "%";
+  document.getElementById("trips").textContent = state.trips.length;
+}
+
+function renderPins() {
+  document.querySelectorAll(".pin").forEach(p => p.remove());
+
+  for (const city of cities) {
+    const pos = state.positions[city.key];
+    if (!pos) continue;
+
+    const pin = document.createElement("button");
+    pin.className = "pin" + (isDone(city.key) ? " visited" : "");
+    pin.style.left = pos.x + "%";
+    pin.style.top = pos.y + "%";
+    pin.textContent = isDone(city.key) ? "✓ " + city.name : city.name;
+
+    pin.onclick = e => {
+      e.stopPropagation();
+      openCity(city);
+    };
+
+    document.getElementById("mapArea").appendChild(pin);
+  }
+}
+
+function startPlacement() {
+  openPicker();
+}
+
+function placeCity(key) {
+  placement = key;
+  closePicker();
+  document.getElementById("placementGuide").hidden = false;
+}
+
+function cancelPlacement() {
+  placement = null;
+  document.getElementById("placementGuide").hidden = true;
+}
+
+document.getElementById("mapArea").addEventListener("click", async e => {
+  if (!placement) return;
+
+  const rect = mapImageEl.getBoundingClientRect();
+  state.positions[placement] = {
+    x: ((e.clientX - rect.left) / rect.width) * 100,
+    y: ((e.clientY - rect.top) / rect.height) * 100
+  };
+
+  const city = cities.find(c => c.key === placement);
+  placement = null;
+  document.getElementById("placementGuide").hidden = true;
+
+  await save();
+  renderPins();
+  alert(city.name + " 위치 등록 완료!");
+});
+
+function openPicker() {
+  document.getElementById("picker").style.display = "block";
+  document.getElementById("search").value = "";
+  renderPicker();
+}
+
+function closePicker() {
+  document.getElementById("picker").style.display = "none";
+}
+
+function renderPicker() {
+  const q = document.getElementById("search").value.trim();
+
+  document.getElementById("cityList").innerHTML = cities
+    .filter(c => c.name.includes(q) || c.region.includes(q))
+    .map(c => `
+      <div class="cityRow">
+        <span>${isDone(c.key) ? "✓ " : ""}${c.region} ${c.name}</span>
+        <button onclick="chooseCity('${c.key}')">기록</button>
+        <button onclick="placeCity('${c.key}')">위치</button>
+      </div>
+    `)
+    .join("");
+}
+
+function chooseCity(key) {
+  const city = cities.find(c => c.key === key);
+  closePicker();
+  openCity(city);
+}
+
+function openCity(city) {
+  current = city;
+  document.getElementById("modal").style.display = "block";
+  document.getElementById("cityTitle").textContent = city.region + " " + city.name;
+  renderCity();
+}
+
+function closeCity() {
+  document.getElementById("modal").style.display = "none";
+  cancelTrip();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function renderCity() {
+  const trips = state.trips.filter(t => t.key === current.key);
+  document.getElementById("visited").checked = isDone(current.key);
+  document.getElementById("visitCount").textContent = "총 " + trips.length + "회 여행";
+
+  document.getElementById("tripList").innerHTML = trips.map(t => `
+    <div class="trip">
+      <b>${escapeHtml(t.date)}</b>
+      <p>함께한 사람: ${escapeHtml(t.companion)}</p>
+      <p>관광명소: ${escapeHtml(t.spot)}</p>
+      <p>맛집: ${escapeHtml(t.food)}</p>
+      <p>${escapeHtml(t.memo)}</p>
+      <div>
+        ${(t.photos || []).map(p => `<img class="photo" src="${p}" alt="여행 사진">`).join("")}
+      </div>
+      <div style="margin-top:8px;">
+        <button onclick="editTrip('${t.id}')">수정</button>
+        <button onclick="deleteTrip('${t.id}')" style="background:#b84a4a;">삭제</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.getElementById("visited").onchange = async e => {
+  const key = current.key;
+  if (e.target.checked) {
+    if (!state.visited.includes(key)) state.visited.push(key);
+  } else {
+    state.visited = state.visited.filter(x => x !== key);
+  }
+  await save();
+  update();
+  renderPins();
+};
+
+let calendarYear;
+let calendarMonth;
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+function formatDate(y, m, d) {
+  return y + "-" + pad(m + 1) + "-" + pad(d);
+}
+
+function todayString() {
+  const d = new Date();
+  return formatDate(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function openDatePicker() {
+  const value = document.getElementById("date").value;
+  if (value) {
+    const parts = value.split("-");
+    calendarYear = Number(parts[0]);
+    calendarMonth = Number(parts[1]) - 1;
+  } else {
+    const now = new Date();
+    calendarYear = now.getFullYear();
+    calendarMonth = now.getMonth();
+  }
+  renderCalendar();
+  document.getElementById("datePickerModal").style.display = "block";
+}
+
+function closeDatePicker() {
+  document.getElementById("datePickerModal").style.display = "none";
+}
+
+function renderCalendar() {
+  document.getElementById("calendarMonth").textContent =
+    calendarYear + "년 " + (calendarMonth + 1) + "월";
+
+  const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+  const lastDate = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  const selected = document.getElementById("date").value;
+  const today = todayString();
+
+  let html = "";
+  for (let i = 0; i < firstDay; i++) {
+    html += "<span></span>";
+  }
+  for (let d = 1; d <= lastDate; d++) {
+    const value = formatDate(calendarYear, calendarMonth, d);
+    let cls = "";
+    if (value === selected) cls += " selected";
+    if (value === today) cls += " today";
+
+    html += `
+      <button type="button" class="${cls}" onclick="chooseDate(${calendarYear},${calendarMonth},${d})">
+        ${d}
+      </button>
+    `;
+  }
+  document.getElementById("calendarDays").innerHTML = html;
+}
+
+function changeCalendarMonth(diff) {
+  const d = new Date(calendarYear, calendarMonth + diff, 1);
+  calendarYear = d.getFullYear();
+  calendarMonth = d.getMonth();
+  renderCalendar();
+}
+
+function chooseDate(y, m, d) {
+  document.getElementById("date").value = formatDate(y, m, d);
+  closeDatePicker();
+}
+
+function selectToday() {
+  document.getElementById("date").value = todayString();
+  closeDatePicker();
+}
+
+function newTrip() {
+  editing = null;
+  const form = document.getElementById("tripForm");
+  form.reset();
+  document.getElementById("date").value = todayString();
+  form.hidden = false;
+}
+
+function cancelTrip() {
+  const form = document.getElementById("tripForm");
+  form.hidden = true;
+  form.reset();
+  editing = null;
+}
+
+function editTrip(id) {
+  const t = state.trips.find(x => x.id === id);
+  editing = id;
+  document.getElementById("tripForm").hidden = false;
+  document.getElementById("date").value = t.date;
+  document.getElementById("companion").value = t.companion || "";
+  document.getElementById("spot").value = t.spot || "";
+  document.getElementById("food").value = t.food || "";
+  document.getElementById("memo").value = t.memo || "";
+  document.getElementById("photos").value = "";
+}
+
+function readPhoto(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const ratio = Math.min(1, 1200 / img.width);
+        canvas.width = img.width * ratio;
+        canvas.height = img.height * ratio;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.onerror = () => resolve(null);
+      img.src = reader.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("tripForm").onsubmit = async e => {
+  e.preventDefault();
+
+  const dateValue = document.getElementById("date").value;
+  if (!dateValue) {
+    alert("방문 날짜를 선택해 주세요.");
+    openDatePicker();
+    return;
+  }
+
+  const files = [...document.getElementById("photos").files];
+  const photos = await Promise.all(files.slice(0, 6).map(readPhoto));
+  const old = editing ? state.trips.find(t => t.id === editing) : null;
+
+  const trip = {
+    id: editing || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    key: current.key,
+    date: dateValue,
+    companion: document.getElementById("companion").value,
+    spot: document.getElementById("spot").value,
+    food: document.getElementById("food").value,
+    memo: document.getElementById("memo").value,
+    photos: [...(old?.photos || []), ...photos.filter(Boolean)].slice(0, 6)
+  };
+
+  if (editing) {
+    const i = state.trips.findIndex(t => t.id === editing);
+    state.trips[i] = trip;
+  } else {
+    state.trips.push(trip);
+  }
+
+  if (!state.visited.includes(current.key)) {
+    state.visited.push(current.key);
+  }
+
+  await save();
+  document.getElementById("photos").value = "";
+  cancelTrip();
+  renderCity();
+  update();
+  renderPins();
+  alert("여행 기록 저장 완료!");
+};
+
+async function deleteTrip(id) {
+  if (!confirm("이 기록을 삭제할까요?")) return;
+
+  state.trips = state.trips.filter(t => t.id !== id);
+  await save();
+  renderCity();
+  update();
+  renderPins();
+}
+
+function backup() {
+  const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "종권성아의여행발자국.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.getElementById("restore").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    if (
+      !Array.isArray(data.trips) ||
+      !Array.isArray(data.visited) ||
+      !data.positions ||
+      typeof data.positions !== "object"
+    ) {
+      throw new Error();
+    }
+
+    if (!confirm("기존 기록을 백업 파일로 교체할까요?")) return;
+
+    state = {
+      visited: data.visited,
+      trips: data.trips,
+      positions: data.positions
+    };
+
+    await save();
+    update();
+    renderPins();
+    alert("복원 완료!");
+  } catch (err) {
+    alert("올바른 백업 파일이 아닙니다.");
+  } finally {
+    e.target.value = "";
+  }
+};
+
+load();
+
+// file:// 직접 열기 환경에서는 서비스 워커 등록을 건너뜁니다.
+if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+
+</body>
+</html>

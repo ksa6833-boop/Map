@@ -1,0 +1,15 @@
+{
+  "name": "종권성아의 여행발자국",
+  "short_name": "우리의 여행발자국",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f6ef",
+  "theme_color": "#47765d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
